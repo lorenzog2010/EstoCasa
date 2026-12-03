@@ -63,22 +63,27 @@ function computeRecipeMatches() {
     const missing = [];
 
     recipe.ingredients.forEach(ing => {
-      const ingLower = ing.toLowerCase(); // Ex: "farinha de trigo"
-      const primeiraPalavraIng = ingLower.split(' ')[0]; // Ex: "farinha"
+      // Transforma o ingrediente da receita em um array de palavras minúsculas (ex: ["ovos", "brancos"])
+      const palavrasIngrediente = ing.toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z\s]/g, "")
+        .split(/\s+/)
+        .filter(p => p.length > 2); // Ignora palavras muito curtas (de, da, com, etc.)
 
+      // Verifica se PELO MENOS UMA palavra do ingrediente bate com algum item da despensa
       const found = state.items.some(item => {
-        const nomeItem = (item.nome || "").toLowerCase().trim();
-        if (!nomeItem) return false;
-        
-        // Dá match se:
-        // 1. O nome do item está contido no ingrediente (ex: "farinha" em "farinha de trigo")
-        // 2. Ou o ingrediente está contido no item
-        // 3. Ou a primeira palavra é igual (ex: "farinha" com "farinha")
-        const primeiraPalavraItem = nomeItem.split(' ')[0];
-        
-        return ingLower.includes(nomeItem) || 
-               nomeItem.includes(ingLower) || 
-               primeiraPalavraIng === primeiraPalavraItem;
+        const nomeItem = (item.nome || "").toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z\s]/g, "");
+
+        const palavrasItem = nomeItem.split(/\s+/).filter(p => p.length > 2);
+
+        // Compara se alguma palavra da despensa é igual ou está contida numa palavra do ingrediente
+        return palavrasIngrediente.some(pIng => 
+          palavrasItem.some(pItem => pIng.includes(pItem) || pItem.includes(pIng))
+        );
       });
 
       if (found) {
