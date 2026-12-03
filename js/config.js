@@ -67,5 +67,32 @@ const RECIPES_DB = [
       'Misture com arroz branco já cozido em um refratário.',
       'Cubra com queijo mussarela e leve ao forno para gratinar por 15 minutos.'
     ]
+  },
+  {
+    id: 'r5',
+    title: 'Panqueca Simples de Massa Caseira',
+    time: '20 min',
+    difficulty: 'Fácil',
+    emoji: '🥞',
+    ingredients: ['Farinha', 'Leite', 'Ovo', 'Sal'],
+    steps: [
+      'Em uma tigela, misture 1 xícara de farinha, 1 xícara de leite, 1 ovo e uma pitada de sal.',
+      'Bata bem com um fouet ou liquidificador até obter uma massa lisa.',
+      'Aqueça uma frigideira com um fio de óleo e despeje conchas finas de massa.',
+      'Doure dos dois lados e recheie como preferir.'
+    ]
+  },
+  {
+    id: 'r6',
+    title: 'Vitamina Energética de Banana e Aveia',
+    time: '5 min',
+    difficulty: 'Fácil',
+    emoji: '🍌',
+    ingredients: ['Banana', 'Leite', 'Aveia'],
+    steps: [
+      'Descasque 1 banana madura e coloque no liquidificador.',
+      'Adicione 300ml de leite e 2 colheres de sopa de aveia.',
+      'Bata tudo por 1 minuto até ficar bem cremoso e sirva gelado.'
+    ]
   }
 ];
