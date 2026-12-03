@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EstoCasa - Sua despensa sob controle e sem desperdício</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Estilos Customizados -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            estocasa: {
+              bg: '#0B111E',
+              sidebar: '#0E1525',
+              card: '#131B2E',
+              cardHover: '#18223A',
+              border: '#1E293B',
+              emerald: '#10B981',
+              emeraldDark: '#059669',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen w-full bg-[#0B111E] text-[#F8FAFC] overflow-x-hidden">
+
+  <!-- TOAST DE NOTIFICAÇÃO GLOBAL -->
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- VIEW 1: TELA DE AUTENTICAÇÃO -->
+  <div id="auth-view" class="hidden min-h-screen w-full flex flex-col lg:flex-row">
+    <div class="hidden lg:flex lg:w-1/2 xl:w-7/12 bg-gradient-to-br from-[#07221B] via-[#0B1926] to-[#0B111E] border-r border-slate-800/80 p-12 xl:p-16 flex-col justify-between relative overflow-hidden">
+      <div class="absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-10 right-10 w-80 h-80 bg-emerald-400/5 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/25">
+          <i data-lucide="home" class="w-6 h-6 text-white stroke-[2.3]"></i>
+        </div>
+        <div>
+          <span class="text-2xl font-extrabold tracking-tight text-white">EstoCasa</span>
+          <p class="text-xs font-medium text-emerald-400">Gestão Doméstica Inteligente</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-xl my-auto py-8">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Zero desperdício na sua cozinha
+        </span>
+        <h1 class="text-3xl xl:text-4xl font-extrabold text-white leading-tight">
+          Sua despensa sob controle, <span class="text-emerald-400">sua economia garantida.</span>
+        </h1>
+        <p class="text-slate-300 text-sm xl:text-base mt-4 leading-relaxed">
+          Organize todos os alimentos da geladeira, despensa e freezer na nuvem. Receba alertas antes que os produtos vençam e descubra receitas incríveis com o que você já tem em casa.
+        </p>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80 pt-5">
+        <span>© 2026 EstoCasa — Organização & Economia Doméstica</span>
+        <span class="text-emerald-400 font-medium">Supabase Cloud Enabled</span>
+      </div>
+    </div>
+
+    <div class="flex-1 flex flex-col justify-center items-center p-6 sm:p-10 lg:p-12 bg-[#0B111E]">
+      <div id="auth-form-container" class="w-full max-w-md animate-fade-in"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: SISTEMA PRINCIPAL -->
+  <div id="app-shell" class="hidden min-h-screen w-full flex flex-col md:flex-row">
+    <aside class="hidden md:flex md:w-64 lg:w-72 bg-[#0E1525] border-r border-slate-800/90 flex-col justify-between p-5 fixed inset-y-0 left-0 z-30">
+      <div>
+        <div class="flex items-center gap-3 px-2 mb-7">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+            <i data-lucide="home" class="w-5 h-5 text-white stroke-[2.3]"></i>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-white leading-tight">EstoCasa</h1>
+            <p class="text-[11px] text-emerald-400 font-medium">Sua despensa sem desperdício</p>
+          </div>
+        </div>
+
+        <button onclick="openAddModal()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.99] mb-6">
+          <i data-lucide="plus-circle" class="w-5 h-5 stroke-[2.3]"></i>
+          <span>Adicionar Alimento</span>
+        </button>
+
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-2">Menu Principal</p>
+        <nav class="space-y-1.5">
+          <button onclick="navigateTo('home')" data-nav="home" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="package" class="w-4 h-4"></i>
+            <span>Início / Despensa</span>
+          </button>
+          <button onclick="navigateTo('shopping')" data-nav="shopping" class="sidebar-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <span class="flex items-center gap-3">
+              <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+              <span>Lista de Compras</span>
+            </span>
+            <span id="sidebar-shopping-badge" class="hidden px-2 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-bold">0</span>
+          </button>
+          <button onclick="navigateTo('reports')" data-nav="reports" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+            <span>Relatórios & Alimentos</span>
+          </button>
+          <button onclick="navigateTo('recipes')" data-nav="recipes" class="sidebar-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all">
+            <i data-lucide="utensils" class="w-4 h-4"></i>
+            <span>Sugestões de Receitas</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800/90">
+        <div class="bg-[#131B2E] border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="sidebar-user-avatar" class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-sm flex items-center justify-center shrink-0">US</div>
+            <div class="min-w-0">
+              <p id="sidebar-user-name" class="text-xs font-bold text-white truncate">Carregando...</p>
+              <p id="sidebar-user-email" class="text-[10px] text-slate-400 truncate">...</p>
+            </div>
+          </div>
+          <button onclick="handleLogout()" title="Sair da conta" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors shrink-0">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <header class="md:hidden sticky top-0 z-30 bg-[#0E1525]/95 backdrop-blur-md border-b border-slate-800/90 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center shadow-md shadow-emerald-500/20">
+          <i data-lucide="home" class="w-4 h-4 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold text-white leading-none">EstoCasa</h1>
+          <p class="text-[10px] text-emerald-400 mt-0.5">Despensa sem desperdício</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="toggleNotificationsModal(true)" class="relative p-2 rounded-xl bg-[#131B2E] border border-slate-800 text-slate-300">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="mobile-bell-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <button onclick="handleLogout()" title="Sair" class="p-2 rounded-xl bg-[#131B2E] border border-slate-800 text-slate-400 hover:text-rose-400">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 md:pl-64 lg:pl-72 pb-24 md:pb-10 min-h-screen w-full">
+      <div id="main-content" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7"></div>
+    </main>
+
+    <nav class="md:hidden fixed bottom-0 inset-x-0 h-[70px] bg-[#0E1525]/95 backdrop-blur-md border-t border-slate-800/90 px-2 pb-1.5 pt-1 flex items-center justify-around z-30">
+      <button onclick="navigateTo('home')" data-nav="home" class="mobile-nav-btn flex flex-col items-center justify-center w-16 py-1 transition-colors">
+        <i data-lucide="package" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">Despensa</span>
+      </button>
+      <button onclick="navigateTo('shopping')" data-nav="shopping" class="mobile-nav-btn relative flex flex-col items-center justify-center w-16 py-1 transition-colors">
+        <div class="relative">
+          <i data-lucide="shopping-cart" class="w-5 h-5 mb-1"></i>
+          <span id="mobile-shopping-badge" class="hidden absolute -top-1.5 -right-2.5 bg-rose-500 text-white text-[9px] font-bold min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px] font-semibold">Lista</span>
+      </button>
+      <div class="relative -top-4">
+        <button onclick="openAddModal()" aria-label="Adicionar Alimento" class="w-14 h-14 rounded-full bg-gradient-to-tr from-emerald-600 to-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-emerald-500/30 active:scale-95 transition-transform border-4 border-[#0B111E]">
+          <i data-lucide="plus" class="w-7 h-7 stroke-[2.5]"></i>
+        </button>
+      </div>
+      <button onclick="navigateTo('reports')" data-nav="reports" class="mobile-nav-btn flex flex-col items-center justify-center w-16 py-1 transition-colors">
+        <i data-lucide="pie-chart" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">Relatórios</span>
+      </button>
+      <button onclick="navigateTo('recipes')" data-nav="recipes" class="mobile-nav-btn flex flex-col items-center justify-center w-16 py-1 transition-colors">
+        <i data-lucide="utensils" class="w-5 h-5 mb-1"></i>
+        <span class="text-[10px] font-semibold">Receitas</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: ADICIONAR / EDITAR ALIMENTO -->
+  <div id="modal-product" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg bg-[#131B2E] border border-slate-700/80 rounded-3xl p-6 animate-modal-pop max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="package-plus" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="modal-product-title" class="text-base font-bold text-white">Novo Alimento</h3>
+            <p class="text-xs text-slate-400">Cadastre ou edite um item na sua casa</p>
+          </div>
+        </div>
+        <button onclick="closeAddModal()" class="p-2 rounded-xl bg-slate-800/80 text-slate-400 hover:text-white transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="product-form" onsubmit="handleSaveProduct(event)" class="space-y-4">
+        <input type="hidden" id="prod-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Nome do Produto *</label>
+          <input type="text" id="prod-name" required placeholder="Ex: Queijo Mussarela 200g" class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition-colors" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Categoria / Local *</label>
+            <select id="prod-location" class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="Geladeira">❄️ Geladeira</option>
+              <option value="Despensa">🥫 Despensa</option>
+              <option value="Freezer">🧊 Freezer</option>
+              <option value="Fruteira">🍌 Fruteira</option>
+              <option value="Limpeza">🧹 Limpeza</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Subcategoria</label>
+            <input type="text" id="prod-subcat" placeholder="Ex: Laticínios, Grãos, Frutas" class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Quantidade *</label>
+            <input type="number" id="prod-qty" step="0.1" min="0.1" value="1" required class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Unidade</label>
+            <select id="prod-unit" class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="unid">unid</option>
+              <option value="pct">pct</option>
+              <option value="cx">cx</option>
+              <option value="kg">kg</option>
+              <option value="L">L</option>
+              <option value="g">g</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1.5">Valor Est. (R$)</label>
+            <input type="number" id="prod-price" step="0.01" min="0" placeholder="14.90" class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Data de Validade *</label>
+          <input type="date" id="prod-expiry" required class="w-full bg-[#0B111E] border border-slate-700/80 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500 [color-scheme:dark]" />
+        </div>
+        <div class="pt-3 flex gap-3">
+          <button type="button" onclick="closeAddModal()" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition-colors">Cancelar</button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-bold shadow-lg shadow-emerald-500/20 transition-all">Salvar Alimento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RECEITAS -->
+  <div id="modal-recipe" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="modal-recipe-content" class="w-full max-w-xl bg-[#131B2E] border border-slate-700 rounded-3xl p-6 animate-modal-pop max-h-[90vh] overflow-y-auto shadow-2xl"></div>
+  </div>
+
+  <!-- MODAL 3: NOTIFICAÇÕES -->
+  <div id="modal-notifications" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#131B2E] border border-slate-700 rounded-3xl p-5 animate-modal-pop shadow-2xl">
+      <div class="flex items-center justify-between pb-3.5 border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+            <i data-lucide="bell-ring" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Alertas de Validade</h3>
+            <p class="text-[11px] text-slate-400">Produtos vencendo nos próximos 5 dias</p>
+          </div>
+        </div>
+        <button onclick="toggleNotificationsModal(false)" class="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="notifications-list" class="py-3.5 space-y-2.5 max-h-80 overflow-y-auto"></div>
+      <button onclick="toggleNotificationsModal(false); navigateTo('reports')" class="w-full py-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-xs font-bold hover:bg-emerald-500/25 transition-colors">Ver todos os alimentos no estoque</button>
+    </div>
+  </div>
+
+  <!-- SCRIPTS MODULARIZADOS (Ordem de carregamento importante) -->
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/despensa.js"></script>
+  <script src="js/compras.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
