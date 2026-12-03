@@ -58,16 +58,36 @@ function showToast(message, type = 'success') {
 }
 
 function computeRecipeMatches() {
-  const availableNames = state.items.map(i => (i.nome || '').toLowerCase());
   return RECIPES_DB.map(recipe => {
     const matched = [];
     const missing = [];
+
     recipe.ingredients.forEach(ing => {
-      const ingLower = ing.toLowerCase();
-      const found = availableNames.some(avail => avail.includes(ingLower));
-      if (found) matched.push(ing);
-      else missing.push(ing);
+      const ingLower = ing.toLowerCase(); // Ex: "farinha de trigo"
+      const primeiraPalavraIng = ingLower.split(' ')[0]; // Ex: "farinha"
+
+      const found = state.items.some(item => {
+        const nomeItem = (item.nome || "").toLowerCase().trim();
+        if (!nomeItem) return false;
+        
+        // Dá match se:
+        // 1. O nome do item está contido no ingrediente (ex: "farinha" em "farinha de trigo")
+        // 2. Ou o ingrediente está contido no item
+        // 3. Ou a primeira palavra é igual (ex: "farinha" com "farinha")
+        const primeiraPalavraItem = nomeItem.split(' ')[0];
+        
+        return ingLower.includes(nomeItem) || 
+               nomeItem.includes(ingLower) || 
+               primeiraPalavraIng === primeiraPalavraItem;
+      });
+
+      if (found) {
+        matched.push(ing);
+      } else {
+        missing.push(ing);
+      }
     });
+
     const percentage = Math.round((matched.length / recipe.ingredients.length) * 100);
     return { ...recipe, matched, missing, percentage };
   }).sort((a, b) => b.percentage - a.percentage);
