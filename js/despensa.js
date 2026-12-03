@@ -120,7 +120,7 @@ function renderHomeScreen() {
       <div class="pt-2">
         <h2 class="text-xs sm:text-sm font-bold tracking-wider text-slate-200 mb-3.5">SUGESTÕES DE RECEITAS</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${recipeMatches.slice(0, 3).map(rec => `
+          ${computeRecipeMatches().slice(0, 3).map(rec => `
             <div onclick="openRecipeModal('${rec.id}')" class="bg-[#131B2E] border border-slate-800 rounded-2xl p-4 cursor-pointer hover:bg-[#18223A]">
               <div class="flex items-center justify-between mb-2">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">${rec.percentage}% compatível</span>
