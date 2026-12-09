@@ -40,7 +40,7 @@ function renderHomeScreen() {
           <h1 class="text-lg sm:text-2xl font-extrabold text-white">Olá, <span class="text-emerald-400">${state.user.name}</span> 👋</h1>
           <p class="text-xs sm:text-sm text-amber-300 font-medium flex items-center gap-2">
             <i data-lucide="clock" class="w-4 h-4 shrink-0"></i>
-            <span>${expiringItems.length} ${expiringItems.length === 1 ? 'item vencendo' : 'itens vencendo'} esta semana!</span>
+            <span>${expiringItems.length} ${expiringItems.length === 1 ? 'item a vencer' : 'itens a vencer'} esta semana!</span>
           </p>
         </div>
         <div class="flex items-center gap-2.5 shrink-0">
@@ -57,17 +57,17 @@ function renderHomeScreen() {
 
       <div class="grid grid-cols-3 gap-3 sm:gap-5">
         <button onclick="navigateTo('reports')" class="bg-[#131B2E] hover:bg-[#18223A] border border-slate-800/90 rounded-2xl p-3.5 sm:p-5 text-left transition-all">
-          <p class="text-xs text-slate-400">Cadastrados</p>
+          <p class="text-xs text-slate-400">Registados</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400 my-1">${state.items.length}</p>
           <p class="text-[11px] text-slate-500">no Supabase</p>
         </button>
         <button onclick="toggleNotificationsModal(true)" class="bg-[#131B2E] hover:bg-[#18223A] border border-slate-800/90 rounded-2xl p-3.5 sm:p-5 text-left transition-all">
-          <p class="text-xs text-slate-400">Vencendo</p>
+          <p class="text-xs text-slate-400">A vencer</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-amber-400 my-1">${expiringItems.length}</p>
           <p class="text-[11px] text-slate-500">em até 5 dias</p>
         </button>
         <button onclick="navigateTo('shopping')" class="bg-[#131B2E] hover:bg-[#18223A] border border-slate-800/90 rounded-2xl p-3.5 sm:p-5 text-left transition-all">
-          <p class="text-xs text-slate-400">Em Falta</p>
+          <p class="text-xs text-slate-400">Em falta</p>
           <p class="text-2xl sm:text-3xl font-extrabold text-rose-400 my-1">${missingCount}</p>
           <p class="text-[11px] text-slate-500">na lista</p>
         </button>
@@ -76,7 +76,7 @@ function renderHomeScreen() {
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="relative flex-1 max-w-xl">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2"></i>
-          <input type="text" id="home-search-input" value="${state.searchQuery}" oninput="handleHomeSearch(this.value)" placeholder="Buscar no Supabase..." class="w-full bg-[#131B2E] border border-slate-800 rounded-2xl pl-11 pr-10 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <input type="text" id="home-search-input" value="${state.searchQuery}" oninput="handleHomeSearch(this.value)" placeholder="Pesquisar no Supabase..." class="w-full bg-[#131B2E] border border-slate-800 rounded-2xl pl-11 pr-10 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
         </div>
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           ${categories.map(cat => {
@@ -87,7 +87,7 @@ function renderHomeScreen() {
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5">
-        ${displayItems.length === 0 ? `<div class="col-span-full bg-[#131B2E] border border-slate-800 rounded-3xl p-8 text-center"><p class="text-sm text-slate-400">Nenhum produto cadastrado na sua conta.</p></div>` : displayItems.map(item => {
+        ${displayItems.length === 0 ? `<div class="col-span-full bg-[#131B2E] border border-slate-800 rounded-3xl p-8 text-center"><p class="text-sm text-slate-400">Nenhum produto registado na sua conta.</p></div>` : displayItems.map(item => {
           const badge = getExpiryBadgeInfo(item.daysLeft, item.validade);
           return `
             <div class="bg-[#131B2E] border border-slate-800/90 border-l-4 ${badge.borderClass} rounded-2xl p-4 flex flex-col justify-between gap-3">
@@ -102,11 +102,7 @@ function renderHomeScreen() {
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${badge.badgeClass}">${badge.text}</span>
               </div>
               <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/80">
-                <div class="flex items-center gap-2">
-                  <button onclick="updateItemQuantity(${item.id}, ${item.quantidade - 1})" class="w-7 h-7 rounded-lg bg-[#0B111E] border border-slate-700 text-slate-300 flex items-center justify-center">-</button>
-                  <span class="text-xs font-bold text-white min-w-[45px] text-center">${item.quantidade} ${item.unidade}</span>
-                  <button onclick="updateItemQuantity(${item.id}, ${item.quantidade + 1})" class="w-7 h-7 rounded-lg bg-[#0B111E] border border-slate-700 text-slate-300 flex items-center justify-center">+</button>
-                </div>
+                <span class="text-xs font-bold text-white">${item.quantidade} ${item.unidade}</span>
                 <div class="flex items-center gap-1.5">
                   <button onclick="openEditModal('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button onclick="deleteProduct('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -120,7 +116,7 @@ function renderHomeScreen() {
       <div class="pt-2">
         <h2 class="text-xs sm:text-sm font-bold tracking-wider text-slate-200 mb-3.5">SUGESTÕES DE RECEITAS</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          ${computeRecipeMatches().slice(0, 3).map(rec => `
+          ${recipeMatches.slice(0, 3).map(rec => `
             <div onclick="openRecipeModal('${rec.id}')" class="bg-[#131B2E] border border-slate-800 rounded-2xl p-4 cursor-pointer hover:bg-[#18223A]">
               <div class="flex items-center justify-between mb-2">
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">${rec.percentage}% compatível</span>
@@ -137,19 +133,9 @@ function renderHomeScreen() {
   lucide.createIcons();
 }
 
-async function updateItemQuantity(id, newQty) {
-  if (newQty <= 0) {
-    await deleteProduct(id);
-    return;
-  }
-  const { error } = await supabaseClient.from('despensa').update({ quantidade: newQty }).eq('id', id);
-  if (error) showToast('Erro ao atualizar quantidade', 'error');
-  else carregarDadosDoBanco();
-}
-
 async function deleteProduct(id) {
   const { error } = await supabaseClient.from('despensa').delete().eq('id', id);
-  if (error) showToast('Erro ao excluir item', 'error');
+  if (error) showToast('Erro ao eliminar item', 'error');
   else {
     showToast('Item removido com sucesso!', 'warning');
     carregarDadosDoBanco();
@@ -208,10 +194,13 @@ async function handleSaveProduct(e) {
     else showToast('Produto atualizado no Supabase!');
   } else {
     const { error } = await supabaseClient.from('despensa').insert([{ nome, categoria, subcategoria, quantidade, unidade, validade, user_id: state.user.id }]);
-    if (error) showToast('Erro ao salvar', 'error');
-    else showToast('Produto cadastrado com sucesso!');
+    if (error) showToast('Erro ao guardar', 'error');
+    else showToast('Produto registado com sucesso!');
   }
 
   closeAddModal();
   carregarDadosDoBanco();
 }
+```[cite: 4]
+
+Depois de colar, guarda o ficheiro e recarrega a página (`Ctrl + F5` ou `Cmd + Shift + R`) para limpar a cache e testar novamente.
