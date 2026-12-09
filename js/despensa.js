@@ -201,6 +201,3 @@ async function handleSaveProduct(e) {
   closeAddModal();
   carregarDadosDoBanco();
 }
-```[cite: 4]
-
-Depois de colar, guarda o ficheiro e recarrega a página (`Ctrl + F5` ou `Cmd + Shift + R`) para limpar a cache e testar novamente.
