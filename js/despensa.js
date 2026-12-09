@@ -102,11 +102,7 @@ function renderHomeScreen() {
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${badge.badgeClass}">${badge.text}</span>
               </div>
               <div class="flex items-center justify-between pt-2.5 border-t border-slate-800/80">
-                <div class="flex items-center gap-2">
-                  <button onclick="updateItemQuantity(${item.id}, ${item.quantidade - 1})" class="w-7 h-7 rounded-lg bg-[#0B111E] border border-slate-700 text-slate-300 flex items-center justify-center">-</button>
-                  <span class="text-xs font-bold text-white min-w-[45px] text-center">${item.quantidade} ${item.unidade}</span>
-                  <button onclick="updateItemQuantity(${item.id}, ${item.quantidade + 1})" class="w-7 h-7 rounded-lg bg-[#0B111E] border border-slate-700 text-slate-300 flex items-center justify-center">+</button>
-                </div>
+                <span class="text-xs font-bold text-white">${item.quantidade} ${item.unidade}</span>
                 <div class="flex items-center gap-1.5">
                   <button onclick="openEditModal('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-slate-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                   <button onclick="deleteProduct('${item.id}')" class="p-1.5 rounded-lg bg-slate-800 text-rose-400"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
@@ -135,16 +131,6 @@ function renderHomeScreen() {
     </div>
   `;
   lucide.createIcons();
-}
-
-async function updateItemQuantity(id, newQty) {
-  if (newQty <= 0) {
-    await deleteProduct(id);
-    return;
-  }
-  const { error } = await supabaseClient.from('despensa').update({ quantidade: newQty }).eq('id', id);
-  if (error) showToast('Erro ao atualizar quantidade', 'error');
-  else carregarDadosDoBanco();
 }
 
 async function deleteProduct(id) {
@@ -215,3 +201,6 @@ async function handleSaveProduct(e) {
   closeAddModal();
   carregarDadosDoBanco();
 }
+```[cite: 4]
+
+Agora você ainda pode alterar a quantidade de qualquer item clicando no botão de editar (lápis) no próprio card[cite: 4]. Quer ajustar mais alguma coisa em outra tela?
